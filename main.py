@@ -2,6 +2,7 @@ import asyncio
 import logging
 import sys
 from datetime import datetime
+import os
 from pathlib import Path
 import argparse
 
@@ -12,7 +13,6 @@ from datafordeler import DatafordelerGraphQL
 from proces.models import Borger
 from odk_tools.tracking import Tracker
 from odk_tools.reporting import report
-from odk_tools import word
 from proces.dwh_service import DWHService
 from proces.sbsys_service import SbsysService
 from proces.brev_service import BrevService
@@ -26,6 +26,17 @@ fordeler: DatafordelerGraphQL
 
 async def populate_queue(workqueue: Workqueue):
     logger = logging.getLogger(__name__)
+
+    test_borger = Borger(
+        cpr=os.getenv("TEST_CPR") or "",
+        navn="Ned Flanders",
+        adresse="Otte Ruds vej 26",
+        postnr=5220,
+        by="Odense",
+        statsborgerskab="Dansk",
+        indrejsedato="1992-09-14"
+    )
+    workqueue.add_item(test_borger.model_dump(), test_borger.cpr)
 
     with dwh_service:
         borgere = dwh_service.hent_borgere()
@@ -182,20 +193,20 @@ if __name__ == "__main__":
     args = parser.parse_args()
     
     fordeler = DatafordelerGraphQL(
-        client_id=datafordeler_credential.username,
-        client_secret=datafordeler_credential.password,
+        client_id=datafordeler_credential.username or "",
+        client_secret=datafordeler_credential.password or "",
     )
     
     dwh_service = DWHService(
         server=dwh_creds.data["server"],
-        username=dwh_creds.username,
-        password=dwh_creds.password,
+        username=dwh_creds.username or "",
+        password=dwh_creds.password or "",
         database=dwh_creds.data["database"] 
     )
     
     tracker = Tracker(
-        username=dwh_creds.username,
-        password=dwh_creds.password
+        username=dwh_creds.username or "",
+        password=dwh_creds.password or ""
     )
 
     sbsys = SbsysClientManager(
@@ -203,8 +214,8 @@ if __name__ == "__main__":
         sbsys_credential.data["token_url"],
         sbsys_credential.data["client_id"],
         sbsys_credential.data["client_secret"],
-        sbsys_credential.username,
-        sbsys_credential.password
+        sbsys_credential.username or "",
+        sbsys_credential.password or ""
     )
     
     sbsys_service = SbsysService(
@@ -212,8 +223,8 @@ if __name__ == "__main__":
     )
     
     sbsip.start_sbsip(
-        brugernavn=sbsip_credential.username,
-        adgangskode=sbsip_credential.password,
+        brugernavn=sbsip_credential.username or "",
+        adgangskode=sbsip_credential.password or "",
     )
 
     # Queue management

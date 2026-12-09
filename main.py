@@ -27,17 +27,6 @@ fordeler: DatafordelerGraphQL
 async def populate_queue(workqueue: Workqueue):
     logger = logging.getLogger(__name__)
 
-    test_borger = Borger(
-        cpr=os.getenv("TEST_CPR") or "",
-        navn="Ned Flanders",
-        adresse="Otte Ruds vej 26",
-        postnr=5220,
-        by="Odense",
-        statsborgerskab="Dansk",
-        indrejsedato="1992-09-14"
-    )
-    workqueue.add_item(test_borger.model_dump(), test_borger.cpr)
-
     with dwh_service:
         borgere = dwh_service.hent_borgere()
     
